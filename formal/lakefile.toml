@@ -1,0 +1,6 @@
+name = "rhizomatic_formal"
+version = "0.1.0"
+defaultTargets = ["Rhizomatic"]
+
+[[lean_lib]]
+name = "Rhizomatic"
