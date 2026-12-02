@@ -27,7 +27,20 @@ Builds in ~3 seconds using only Lean 4's standard library (no Mathlib required).
 - `outsider_negation_never_suppresses` — under self-retraction (`selfRetractOnly`) or any author-gated rule, unpermitted outsiders cannot suppress a claim.
 - `governed_closure_lemma` — **SPEC-17 §4 Closure Lemma** generalized to arbitrary suppression rules and validity windows at any `now`.
 
-### 3. [`Rhizomatic/Reactor.lean`](Rhizomatic/Reactor.lean) *(Issue #190, SPEC-1 §4–§5, SPEC-4 §1–§3)*
+### 3. [`Rhizomatic/AlgebraL2.lean`](Rhizomatic/AlgebraL2.lean) *(SPEC-2 §1–§4, SPEC-17 §4–§5 — Full L2 AST, Optimizer Rewrites & Stratified `inView`)*
+- `subsumes_sound` — decidable syntactic predicate subsumption (`Pred₁ ⊑ Pred₂`) is sound for Reactor dispatch optimization.
+- `select_inter`, `select_diff`, `select_strat_comp` — safe query-optimizer pushdowns (including `select` composition under ambient `inView`).
+- `maskDrop_union_not_distributive`, `local_inView_breaks_select_comp`, `unstratified_inView_no_fixpoint` — formal counterexamples proving pushing `mask(drop)` into `union` is unsound, local-operand `inView` breaks `select` composition, and unstratified `inView` creates a liar paradox.
+- `inView_lowering_exact` — lowering `inView` once per operator application to a static `inSet` is exact.
+- `evalPureTerm_negation_closed_agree`, `anchored_pure_term_sound` — **Full-Grammar SPEC-17 Anchored Soundness** across all 7 `PureTerm` operators (`input`, `select`, `union`, `intersect`, `difference`, `mask(drop)`, `mask(trust)`).
+
+### 4. [`Rhizomatic/SchemaL3.lean`](Rhizomatic/SchemaL3.lean) *(SPEC-1 §2.3, SPEC-3 §2–§6, SPEC-9 §2–§4, SPEC-17 §5 — L3 DAG Expansion & Oriented-Slot Aliases)*
+- `contextless_pointer_excluded_from_byTargetContext`, `unanchored_groupConst_unsound` — backpointer consent (`ctx = none` excluded from `group(byTargetContext)` while retained by `group(byRole)`) and counterexample showing why SPEC-17 forbids unanchored `group(const)`.
+- `hview_depth_le_schema_rank`, `cyclic_data_terminates_under_dag_schema` — proves total termination and static depth bound `treeDepth ≤ reg.rank s` on arbitrary cyclic data graphs under an acyclic schema DAG.
+- `alias_preserves_slot_orientation`, `untrusted_mapping_and_negation_ignored`, `aliased_breaks_anchored_scope` — SPEC-9 oriented-slot separation, untrusted immunity, and counterexample proving why SPEC-17 must reject `aliased` as unanchored.
+- `governed_schema_immune_to_unselected_negation` — SPEC-3 §5.1–§5.2 author-governed schema and lens binding isolation.
+
+### 5. [`Rhizomatic/Reactor.lean`](Rhizomatic/Reactor.lean) *(Issue #190, SPEC-1 §4–§5, SPEC-4 §1–§3)*
 - `keepFirst_not_commutative` — **Counterexample theorem (Issue #190)**: first-write-wins dedup on `Delta.id` violates CRDT commutativity when an unsigned copy arrives before a verified signed copy.
 - `mergeSig_comm`, `mergeSig_assoc`, `mergeSig_idem`, `unsigned_cannot_shadow_signed` — upgrading `Option Sig` as a join-semilattice (`none ⊔ some s = some s`) restores CRDT laws and prevents signature shadowing.
 - `ingestOne_preserves_inv`, `ingestList_preserves_inv` — **SPEC-4 §1 Incremental Equivalence**: stateful incremental `targetsIdx` and `negatorsIdx` always match cold batch queries over `toDSet`.

@@ -1,5 +1,7 @@
 import Rhizomatic.Core
 import Rhizomatic.GovernedNegation
+import Rhizomatic.AlgebraL2
+import Rhizomatic.SchemaL3
 import Rhizomatic.Reactor
 import Rhizomatic.Resolution
 import Rhizomatic.Peer
