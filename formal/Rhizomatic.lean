@@ -4,6 +4,7 @@ import Rhizomatic.Reactor
 import Rhizomatic.Resolution
 import Rhizomatic.Peer
 import Rhizomatic.Derivation
+import Rhizomatic.DerivationHost
 import Rhizomatic.AdmissionAndPack
 import Rhizomatic.Endorsement
 import Rhizomatic.CapabilityDAG
