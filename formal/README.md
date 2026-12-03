@@ -40,6 +40,28 @@ All modules share the following modelling assumptions and omissions:
 - **Local Algebra (`LocalAlgebra.lean`):** Models the SPEC-21 **PROPOSAL** on
   [PR #205](https://github.com/bombadil-labs/rhizomatic/pull/205) (`spec/21-local-algebra.PROPOSAL.md`,
   not yet on `main`). `HVEntry` trees are depth-indexed by `bound + 1` (sufficient by `BoundedDeltaRef`).
+- **Reactor (`Reactor.lean`):** Models verified signature evidence as a per-ID set (preserving all
+  valid signatures per `spec/16-materialization.md:190-191`), rejects appearances with invalid
+  signatures (`spec/04-reactor.md:39-41`), assumes unique content-addressed `DeltaId`s across
+  distinct deltas, and covers two secondary indexes (`targetsIdx`, `negatorsIdx`) rather than
+  full SPEC-4 §1 view materialization or `valueIdx`.
+- **Peer (`Peer.lean`):** Models SPEC-6 vNext's permanent-refusal admission posture
+  (`spec/06-peer-admission.PROPOSAL.md:66-68`, **PROPOSAL**), not the lower SPEC-18 store layer
+  (where re-appending ends purge debt at `spec/18-store.PROPOSAL.md:865` and `Store.deletePeer`
+  removes the peer record at `:101`). Duplicate-erasure outcome classifications (`:69-74`) and
+  purge-debt reports (`:863-865`) are omitted.
+- **Derivation (`Derivation.lean`):** Abstracts the input HyperView by `ViewHash` (stronger than
+  SPEC-7 §4 `spec/07-derivation.md:49`, where native functions receive the input HyperView as
+  held by the host and may observe data omitted by canonical bytes, issue #182). `Fresh`/`Stale`
+  is a **proposed predicate** over an auxiliary `inputIds` list (not normative SPEC-7 §10; SPEC-7
+  does not auto-invalidate derived deltas on retraction and `rhizomatic.derived.from` carries
+  only `viewHash`). Part 3 models the deferred Tier-2 key-destruction sketch from
+  `spec/12-instances-provenance-privacy.NOTE.md:121-124` (a non-normative Note).
+- **Pack (`Pack.lean`):** Uses exact `Int` for `timestamp`, `validFrom`, `validUntil`, and `dt`
+  (without enforcing `validUntil > validFrom` or formalizing IEEE-754 `f64` bit-level rounding);
+  Part B uses an abstract quantized-difference model to illustrate the `f64` lossiness gap at
+  `spec/08-storage.md:92` (open issue #19 F5). Part C models single-manifest "Envelopes win"
+  (`spec/08-storage.md:86-91`); multi-manifest lexicographic selection (`:83-85`) is outside this model.
 
 ## Build & Axiom Verification
 
@@ -173,6 +195,50 @@ Covers the three initial SPEC-21 §11 proof obligations plus the §4.5 general `
   `groupHView`, unconditional), and `evalProgram_groupHViewAmbient_about_closure_sound`
   (ambient-store `groupHViewAmbient`) — exact `HView` equality (including recursive negation,
   evidence, and opinion `about` trees) over `about`-closed scopes.
+
+### 8. [`Rhizomatic/Reactor.lean`](Rhizomatic/Reactor.lean) *(SPEC-1, SPEC-4, SPEC-16, supporting issue #190 & SPEC-21 D3)*
+- `keepFirst_not_commutative` — counterexample supporting issue #190: first-write-wins dedup on
+  `DeltaId` lets an unsigned copy shadow a later verified signed copy.
+- `evUnion_comm`, `evUnion_assoc`, `evUnion_idem`, `invalid_sig_never_admitted`,
+  `distinct_valid_sigs_both_retained`, `deterministic_sig_unique` — verified-signature set evidence
+  rejects unverified signatures and retains all valid signatures without choosing a replacement
+  appearance (`spec/16-materialization.md:190-191`).
+- `rejected_appearance_leaves_no_trace` — an appearance with a present invalid signature leaves
+  `ReactorState` (`entries`, `verifiedSigs`, `targetsIdx`, `negatorsIdx`) unchanged
+  (`spec/04-reactor.md:39-41`).
+- `ingestAppearance_preserves_inv`, `ingestAppearances_preserves_inv`,
+  `ingestAppearances_order_independent`, `unsigned_cannot_shadow_signed`,
+  `negation_before_target_converges` — secondary-index (`targetsIdx`, `negatorsIdx`) batch
+  equivalence, order-independent convergence of deltas and verified signatures (retaining `s` iff
+  `verifies d s = true`), and `negatorsIdx` population even when a negation arrives before its target.
+
+### 9. [`Rhizomatic/Peer.lean`](Rhizomatic/Peer.lean) *(SPEC-6 vNext PROPOSAL permanent-refusal posture)*
+- `admit_preserves_wf`, `erase_preserves_wf`, `negateErasure_preserves_wf`,
+  `retirePeer_preserves_wf`, `runTrace_preserves_wf` — shared-byte well-formedness across traces.
+- `refusal_monotone_trace`, `erased_never_readmitted`, `negated_erasure_still_refuses_readmit` —
+  under SPEC-6 vNext's permanent-refusal posture (`spec/06-peer-admission.PROPOSAL.md:66-68`), an
+  erased ID cannot re-enter peer `p`, even after `negateErasure` withdraws `erasureTestimony`.
+- `erase_peer_isolation`, `admit_peer_isolation`, `erase_frees_bytes_iff_unheld` — peer isolation
+  and shared-byte removal iff no other peer holds `d`.
+
+### 10. [`Rhizomatic/Derivation.lean`](Rhizomatic/Derivation.lean) *(SPEC-7, SPEC-12 NOTE, proposed staleness predicate)*
+- `binding_root_distinguishes_payload`, `omitting_root_breaks_replay_determinism` — changing the
+  binding `root` while holding `(fnHash, author, viewHash)` fixed changes the emitted payload,
+  exhibiting why replay cannot omit checking `root` (`spec/07-derivation.md:49,64`, issue #191).
+- `stale_iff_not_fresh_witness`, `retraction_implies_staleness`,
+  `erasure_implies_permanent_staleness` — proposed `Stale` predicate over auxiliary `inputIds`
+  (latter depends on `Peer`'s SPEC-6 vNext posture).
+- `runKeyTrace_preserves_wf`, `key_destroyed_monotone`, `revoked_blob_permanently_unreadable`,
+  `destroy_key_isolates_other_keys` — Tier-2 key-destruction sketch with `activate` and `destroy`
+  transitions (`spec/12-instances-provenance-privacy.NOTE.md:121-124`, deferred NOTE).
+
+### 11. [`Rhizomatic/Pack.lean`](Rhizomatic/Pack.lean) *(SPEC-8 `spec/08-storage.md:73-114`)*
+- `pack_roundtrip_exact_int`, `pack_preserves_fields` — full-field (`author`, `dt : Int`,
+  `validFrom`, `validUntil`, `sig`, `pointers`) round-trip under exact integer `dt`.
+- `lossy_dt_breaks_roundtrip` — counterexample in an abstract quantized-`dt` model illustrating
+  `spec/08-storage.md:92` (open issue #19 F5): lossy `dt` encoding breaks round-trip exactness.
+- `envelope_never_dehydrated`, `prim_member_ptr_not_manifest` — SPEC-8 §3.1 "Envelopes win"
+  partition rule (`spec/08-storage.md:86-91`) for a single claiming manifest.
 
 ## Notes Surfaced by Formalization
 
