@@ -174,6 +174,37 @@ Covers the three initial SPEC-21 §11 proof obligations plus the §4.5 general `
   (ambient-store `groupHViewAmbient`) — exact `HView` equality (including recursive negation,
   evidence, and opinion `about` trees) over `about`-closed scopes.
 
+### 8. [`Rhizomatic/PolicyPushdown.lean`](Rhizomatic/PolicyPushdown.lean) *(SPEC-5 `spec/05-resolution.md:75-115`, SPEC-21 §4.3)*
+- `sortResolved_perm_eq`, `resolvePolicy_eq_of_same_deltas` — canonical `Resolution.cmpResolved`
+  sorting and exact order/duplicate invariance for all five concrete SPEC-5 policies (`pick`,
+  `all(order, distinct?)`, `merge`, `conflicts`, `absentAs`) on unique-ID leaf deltas.
+- `spec5_policy_gather_pushdown`, `absentAs_triggers_identically_when_all_struck` — proves
+  SPEC-21 §4.3's push-down equation directly over all five concrete SPEC-5 policies (including the
+  all-struck `absentAs` fallback edge case).
+
+### 9. [`Rhizomatic/TimelessMembers.lean`](Rhizomatic/TimelessMembers.lean) *(SPEC-21 §6 PROPOSAL on [PR #205](https://github.com/bombadil-labs/rhizomatic/pull/205), Issue #194)*
+- `timeless_member_id_stable` — omitting `timestamp` and `validFrom` from member claims yields
+  identical member IDs across distinct wall-clock call times `t₁ ≠ t₂`.
+- `effectiveTime_perm_invariant` — Decision D4's earliest-valid-covering-manifest (`min`) rule is
+  invariant under arbitrary manifest arrival permutations.
+- `earlier_manifest_flips_timestamp_desc` — design finding for D4: adding a valid earlier covering
+  manifest shifts `effectiveTime` earlier and can flip a `byTimestampDesc` winner without any negation.
+- `erasure_optionA_vs_optionB_diverge` — formalizes the open §6 manifest-erasure trade-off
+  (manifest-only erasure preserves multi-manifest coverage and leaves sole-manifest bytes held
+  but invisible; cascade-purge breaks a surviving second manifest's coverage).
+
+### 10. [`Rhizomatic/KeyedEmission.lean`](Rhizomatic/KeyedEmission.lean) *(SPEC-7 §5 `spec/07-derivation.md:66-70`, Issues #186 & #189)*
+- `emitSequential_at_most_one_live`, `emitLastPerKey_at_most_one_live`,
+  `option1_and_option2_same_live_winner`, `issue186_three_options_compared` — compares all three
+  Issue #186 strategies (`emitSequential` / Option 1, `emitLastPerKey` / Option 2, and
+  `emitBatchSnapshot`): Options 1 and 2 always agree on the single live winner per key, differing
+  only in whether claim 1 is emitted and immediately negated.
+- `utf16_order_disagrees_with_codepoint_order` — exact Issue #189 witness (`U+10000` vs `U+E000`):
+  UTF-16 puts `U+10000 < U+E000`, whereas UTF-8 byte / Unicode scalar order puts `U+E000 < U+10000`.
+- `joined_key_collides_but_tuple_list_separates`, `canonicalEmissionKey_swapped_pointers_eq` —
+  delimiter-collision witness for joined-string keys vs. structured tuple-list keys (`Option 2` of
+  #189) and pointer-swap invariance.
+
 ## Notes Surfaced by Formalization
 
 1. **Negation well-foundedness (supporting issue #169):** Because `negated(d, D)` recurses forward
