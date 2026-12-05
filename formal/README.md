@@ -174,6 +174,23 @@ Covers the three initial SPEC-21 §11 proof obligations plus the §4.5 general `
   (ambient-store `groupHViewAmbient`) — exact `HView` equality (including recursive negation,
   evidence, and opinion `about` trees) over `about`-closed scopes.
 
+### 8. [`Rhizomatic/SameIngest.lean`](Rhizomatic/SameIngest.lean) *(SPEC-21 §3.3 PROPOSAL on [PR #205](https://github.com/bombadil-labs/rhizomatic/pull/205))*
+Addresses the SPEC-21 §11 open obligation for §3.3 (*"in one ingest, no view is computed with a stale set"*):
+- `evalLocalPred_env_congr`, `evalLocalTerm_env_congr` — syntactic set-reference congruence: a
+  `LocalTerm`'s output depends only on the named sets it references.
+- `refreshOrdered_preserves_fresh`, `refreshOrdered_eq_cold`, `refreshOrderedAmbient_eq_cold` —
+  refreshing declared sets left-to-right before refreshing the view (and ambient `group`) equals
+  cold `evalProgram` on every ingest.
+- `refreshSelective_eq_cold`, `scope_unchanged_implies_term_eq` — selective dependency-aware
+  dispatch (skipping unaffected sets whose `ScopeOf` source slice and referenced upstream sets
+  did not change, under `NoDupSetNames`) matches cold `evalProgram`.
+- `view_before_sets_leaks_revoked_claim` — counterexample on admissible deltas (`¬ d.pointers.isEmpty`)
+  modelling the §3.3 conformance vector: revoking a grant drops the author's claim immediately
+  under `refreshOrdered`, whereas evaluating the view before refreshing sets leaks the revoked claim.
+- `out_of_order_sets_leaks_revoked_claim` — counterexample on a chained two-set program
+  (`[trusted, endorsed]`): refreshing sets in reversed order before the view still leaks a revoked
+  author's claim through the stale upstream set.
+
 ## Notes Surfaced by Formalization
 
 1. **Negation well-foundedness (supporting issue #169):** Because `negated(d, D)` recurses forward
