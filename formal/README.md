@@ -211,6 +211,22 @@ Covers the three initial SPEC-21 §11 proof obligations plus the §4.5 general `
   (ambient-store `groupHViewAmbient`) — exact `HView` equality (including recursive negation,
   evidence, and opinion `about` trees) over `about`-closed scopes.
 
+### 8. [`Rhizomatic/CausalSpine.lean`](Rhizomatic/CausalSpine.lean) *(Exploratory Architecture Model — Per-Entity Causal Spine & Pocket Worlds)*
+- `leaf_dedup_across_divergent_histories`, `payload_erasure_preserves_spine_order` — separating
+  hash-consed timeless leaves from the causal envelope spine preserves deduplication across
+  divergent histories and keeps causal order intact when private leaf payloads are erased.
+- `causalBefore_irrefl`, `causalBefore_trans`, `causalBefore_asymm` — strict partial order under
+  `BoundedSpine`.
+- `frontier_union_comm`, `frontier_union_assoc`, `untrusted_tip_cannot_supersede`,
+  `concurrent_pockets_and_merge_resolution` — order-independent pocket-world union, immunity to
+  untrusted tips, honest concurrency without fake wall-clock races, and clean merge resolution.
+- `disjoint_entity_pocket_local`, `bridge_merges_pockets` — per-entity $O(\text{local})$ frontier
+  isolation when no cross-entity edge leaves `ent`, plus natural pocket merging via multi-entity bridges.
+- `erasing_intermediate_spine_node_resurrects_ancestor` — counterexample proving that erasing an
+  intermediate *spine* node breaks transitivity and resurrects superseded ancestors into the frontier.
+- `optional_clock_anchor_breaks_concurrent_tie` — optional L5 clock anchors break concurrent
+  frontier ties deterministically without imposing consensus on offline peers.
+
 ## Notes Surfaced by Formalization
 
 1. **Negation well-foundedness (supporting issue #169):** Because `negated(d, D)` recurses forward
